@@ -1,0 +1,15 @@
+# 在官方镜像之上加一层管理面板（不修改上游核心代码）
+FROM guovern/iptv-api:latest
+
+ARG APP_WORKDIR=/iptv-api
+WORKDIR $APP_WORKDIR
+
+COPY panel $APP_WORKDIR/panel
+COPY panel/entrypoint.sh /iptv-api-panel-entrypoint.sh
+RUN chmod +x /iptv-api-panel-entrypoint.sh
+
+ENV PANEL_PORT=8081
+ENV HOST_HTTP_PORT=18080
+EXPOSE 8081
+
+ENTRYPOINT ["python", "-m", "utils.docker_compat", "/iptv-api-panel-entrypoint.sh"]
