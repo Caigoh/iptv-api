@@ -1,0 +1,149 @@
+/* 央视频网关状态面板样式（IPTV-API 面板「央视频」标签页） */
+.ysp-link-row .label { width: 84px; }
+
+.ysp-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ysp-toolbar input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--line-strong);
+  outline: none;
+}
+.ysp-toolbar input:focus { border-color: var(--accent); }
+
+.ysp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ysp-filters button {
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+}
+.ysp-filters button.active {
+  color: #b9fbea;
+  border-color: rgba(47, 211, 179, 0.55);
+  background: rgba(47, 211, 179, 0.12);
+}
+
+.ysp-channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ysp-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.16);
+}
+.ysp-ch-main { min-width: 0; flex: 1; }
+.ysp-ch-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  word-break: break-word;
+}
+.ysp-ch-slug {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+}
+.ysp-ch-meta {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--muted);
+  word-break: break-word;
+}
+.ysp-ch-error,
+.ysp-check-result {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.ysp-ch-error,
+.ysp-check-result.bad { color: var(--danger); }
+.ysp-check-result.ok { color: var(--ok); }
+
+.ysp-ch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: none;
+  max-width: 230px;
+}
+.ysp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.ysp-badge.ok {
+  color: #9af3d5;
+  background: rgba(61, 220, 151, 0.12);
+  border-color: rgba(61, 220, 151, 0.3);
+}
+.ysp-badge.bad {
+  color: #ffc2c8;
+  background: rgba(255, 107, 122, 0.14);
+  border-color: rgba(255, 107, 122, 0.35);
+}
+.ysp-badge.idle {
+  color: #b9d7e4;
+  background: rgba(255, 255, 255, 0.06);
+}
+.ysp-badge.busy {
+  color: #ffe1a6;
+  background: rgba(242, 184, 75, 0.14);
+  border-color: rgba(242, 184, 75, 0.35);
+}
+
+.ysp-diag {
+  min-height: 160px;
+  max-height: 42vh;
+}
+#yspEvents li { min-width: 0; }
+#yspEvents li span:last-child {
+  min-width: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .ysp-channel {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .ysp-ch-actions {
+    width: 100%;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .ysp-link-row .label { width: 76px; font-size: 11.5px; }
+}
