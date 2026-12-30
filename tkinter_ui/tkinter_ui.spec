@@ -23,7 +23,6 @@ a = Analysis(
         ('../locales', 'locales'),
         ('../utils/ip_checker/data/qqwry.ipdb', 'utils/ip_checker/data'),
         ('../utils/nginx-rtmp-win32', 'utils/nginx-rtmp-win32'),
-        ('../static/images/alipay.jpg', 'static/images'),
         ('../static/images/settings_icon.png', 'static/images'),
         ('../static/images/speed_icon.png', 'static/images'),
         ('../static/images/prefer_icon.png', 'static/images'),

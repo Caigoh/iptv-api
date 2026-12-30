@@ -1,8 +1,6 @@
 import tkinter as tk
 import webbrowser
 
-from PIL import Image, ImageTk
-
 from utils.tools import resource_path
 
 
@@ -11,7 +9,7 @@ class AboutUI:
         about_window = tk.Toplevel(root)
         about_window.title("关于")
         about_window_width = 430
-        about_window_height = 480
+        about_window_height = 300
 
         version_frame = tk.Frame(about_window)
         version_frame.pack(side=tk.TOP, fill=tk.X)
@@ -62,18 +60,6 @@ class AboutUI:
             wraplength=265,
         )
         disclaimer_label.pack()
-
-        image = Image.open(resource_path("static/images/alipay.jpg"))
-        resized_image = image.resize((250, 300))
-        photo = ImageTk.PhotoImage(resized_image)
-        image_label = tk.Label(about_window, image=photo)
-        image_label.image = photo
-        image_label.pack()
-
-        appreciate_label = tk.Label(
-            about_window, text="开发维护不易，请我喝杯咖啡☕️吧~"
-        )
-        appreciate_label.pack()
 
         confirm_button = tk.ttk.Button(
             about_window, text="确定", command=about_window.destroy
