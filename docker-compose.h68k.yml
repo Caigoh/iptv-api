@@ -1,12 +1,15 @@
 # H68K 软路由（iStoreOS）部署模板：1 核 CPU 上限 + 768MB 内存上限，日志不落盘，输出走内存盘
 # 容器备注：IPTV-API = 主服务（管理面板 + M3U 播放接口，共用 21029 端口）
 # 面板：http://192.168.2.1:21029/      M3U：http://192.168.2.1:21029/m3u
-# 央视频源网关容器另见 IPTV-API-CCTV（端口 8768）
+# 央视频源网关容器另见 IPTV-API-CCTV（端口 8768，闭源脚本不在本仓库）
 # 安全提示：不要把面板密码写进仓库；部署时用环境变量 PANEL_PASSWORD 传入，例如：
-#   PANEL_PASSWORD='改成你的密码' docker compose -f docker-compose.h68k.yml up -d
+#   PANEL_PASSWORD='改成你的密码' docker compose -f docker-compose.h68k.yml up -d --build
 name: IPTV-API
 services:
   iptv-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.panel
     image: iptv-api-panel:local
     container_name: IPTV-API
     restart: unless-stopped
@@ -16,7 +19,6 @@ services:
       - "21029:8080"   # 面板和电视播放接口共用同一个端口
     volumes:
       - /mnt/mmcblk1p4/Configs/IPTV-API/config:/iptv-api/config
-      - /mnt/mmcblk1p4/Configs/IPTV-API/panel-overlay/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
     tmpfs:
       - /iptv-api/output:size=128m,mode=1777
       - /tmp:size=64m,mode=1777

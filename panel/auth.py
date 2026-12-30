@@ -21,7 +21,8 @@ def _hash(password, salt_hex):
 
 
 def _default_password():
-    return os.environ.get("PANEL_PASSWORD", "") or "lzdav-iptv"
+    # 仓库不保存任何默认密码；未设置 PANEL_PASSWORD 时生成随机密码，避免弱口令。
+    return os.environ.get("PANEL_PASSWORD", "").strip() or secrets.token_urlsafe(18)
 
 
 def _load_or_create():

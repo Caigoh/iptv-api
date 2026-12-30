@@ -1,10 +1,22 @@
-# 在官方镜像之上加一层管理面板（不修改上游核心代码）
+# IPTV-API 管理面板与本地定制镜像（修改自 Guovin/iptv-api，GNU AGPL-3.0）
 FROM guovern/iptv-api:latest
 
 ARG APP_WORKDIR=/iptv-api
 WORKDIR $APP_WORKDIR
 
+# 用仓库内源码覆盖对应文件，构建过程可复现，不依赖基础镜像的文件版本
+COPY main.py $APP_WORKDIR/main.py
+COPY utils/config.py $APP_WORKDIR/utils/config.py
+COPY utils/cron_schedule.py $APP_WORKDIR/utils/cron_schedule.py
 COPY panel $APP_WORKDIR/panel
+
+# 在构建阶段应用 Cron/面板补丁（见 patches/README.md）
+COPY patches /tmp/iptv-patches
+RUN python /tmp/iptv-patches/apply_patches.py && rm -rf /tmp/iptv-patches
+
+# 面板与 M3U 共用同一个对外端口（nginx 模板负责分流）
+COPY panel-overlay/nginx.conf.template /etc/nginx/nginx.conf.template
+
 COPY panel/entrypoint.sh /iptv-api-panel-entrypoint.sh
 RUN chmod +x /iptv-api-panel-entrypoint.sh
 
