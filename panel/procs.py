@@ -11,10 +11,12 @@ from panel import runtime
 
 
 class Proc:
-    def __init__(self, name, cmd, cwd):
+    def __init__(self, name, cmd, cwd, user=None, group=None):
         self.name = name
         self.cmd = cmd
         self.cwd = cwd
+        self.user = user
+        self.group = group
         self.proc = None
         self.started_at = None
         self.restarts = 0
@@ -28,7 +30,13 @@ class Proc:
     def start(self, env_extra=None):
         env = os.environ.copy()
         env.update(env_extra or {})
-        self.proc = subprocess.Popen(self.cmd, cwd=self.cwd, env=env)
+        kwargs = {}
+        if self.user is not None:
+            kwargs["user"] = self.user
+            kwargs["extra_groups"] = []
+        if self.group is not None:
+            kwargs["group"] = self.group
+        self.proc = subprocess.Popen(self.cmd, cwd=self.cwd, env=env, **kwargs)
         self.started_at = time.time()
 
     def stop(self, timeout=8):
@@ -85,7 +93,25 @@ class ProcessManager:
             ], self.app_dir),
             "main": Proc("main", [self.python, "-u", "main.py"], self.app_dir),
         }
+        if (os.environ.get("YSP_ENABLED") or "").lower() in ("1", "true", "yes", "on"):
+            script = os.environ.get("YSP_SCRIPT", "/opt/ysp/ysp-live.py")
+            if os.path.exists(script):
+                self.procs["ysp"] = self._build_ysp_proc()
+            else:
+                self.events.appendleft({"time": time.time(), "text": "未找到央视频网关脚本，已跳过启动"})
         self._watchdog = None
+
+    def _build_ysp_proc(self):
+        script = os.environ.get("YSP_SCRIPT", "/opt/ysp/ysp-live.py")
+        port = str(os.environ.get("YSP_PORT", "8768"))
+        bind = os.environ.get("YSP_BIND", "0.0.0.0")
+        data_dir = os.environ.get("YSP_DATA_DIR", "/ysp-data")
+        cache_mb = str(os.environ.get("YSP_CACHE_MB", "64"))
+        cmd = [
+            self.python, "-u", script, port, "--bind", bind,
+            "--no-engine", "--data-dir", data_dir, "--cache-mb", cache_mb,
+        ]
+        return Proc("ysp", cmd, "/", user=65534, group=65534)
 
     # ---------- preparation ----------
     def prepare(self):
@@ -96,6 +122,18 @@ class ProcessManager:
             self._event(f"恢复结果快照失败：{exc}")
         os.makedirs("/tmp/hls", exist_ok=True)
         os.makedirs(runtime.LOG_DIR, exist_ok=True)
+        if "ysp" in self.procs:
+            self._prepare_ysp_data()
+
+    def _prepare_ysp_data(self):
+        data_dir = os.environ.get("YSP_DATA_DIR", "/ysp-data")
+        os.makedirs(data_dir, exist_ok=True)
+        try:
+            paths = [data_dir] + [os.path.join(data_dir, name) for name in os.listdir(data_dir)]
+            for path in paths:
+                os.chown(path, 65534, 65534)
+        except OSError as exc:
+            self._event(f"央视频数据目录权限处理失败：{exc}")
 
     def _prepare_nginx_conf(self):
         template = Path("/etc/nginx/nginx.conf.template")
@@ -122,6 +160,8 @@ class ProcessManager:
                 self.procs["service"].start()
             if not self.procs["nginx"].alive():
                 self.procs["nginx"].start()
+            if "ysp" in self.procs and not self.procs["ysp"].alive():
+                self.procs["ysp"].start()
             if not self.procs["main"].alive():
                 self.procs["main"].start()
 
@@ -151,7 +191,7 @@ class ProcessManager:
     def stop_all(self):
         self.stopping.set()
         with self.lock:
-            for name in ("main", "service", "nginx"):
+            for name in ("ysp", "main", "service", "nginx"):
                 try:
                     self.procs[name].stop(timeout=5)
                 except Exception:  # noqa: BLE001
@@ -168,7 +208,7 @@ class ProcessManager:
             with self.lock:
                 if self.stopping.is_set():
                     break
-                for name in ("service", "nginx", "main"):
+                for name in ("service", "ysp", "nginx", "main"):
                     proc = self.procs[name]
                     if proc.proc is None:
                         continue
