@@ -107,10 +107,13 @@ class ProcessManager:
         bind = os.environ.get("YSP_BIND", "0.0.0.0")
         data_dir = os.environ.get("YSP_DATA_DIR", "/ysp-data")
         cache_mb = str(os.environ.get("YSP_CACHE_MB", "64"))
+        zap_debounce = (os.environ.get("YSP_ZAP_DEBOUNCE") or "0").strip()
         cmd = [
             self.python, "-u", script, port, "--bind", bind,
             "--no-engine", "--data-dir", data_dir, "--cache-mb", cache_mb,
         ]
+        if zap_debounce:
+            cmd += ["--zap-debounce", zap_debounce]
         return Proc("ysp", cmd, "/", user=65534, group=65534)
 
     # ---------- preparation ----------
