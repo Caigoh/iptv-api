@@ -1,7 +1,8 @@
-# H68K 软路由（iStoreOS）部署模板：1 核 CPU 上限 + 768MB 内存上限，日志不落盘，输出走内存盘
-# 容器备注：IPTV-API = 主服务（管理面板 + M3U 播放接口，共用 21029 端口）
+# H68K 软路由（iStoreOS）部署：1.5 核 CPU 上限 + 1GB 内存上限，日志不落盘，输出走内存盘
+# 容器备注：IPTV-API = 主服务（管理面板 + M3U 播放接口 + 央视频网关），全部在一个容器里
 # 面板：http://192.168.2.1:21029/      M3U：http://192.168.2.1:21029/m3u
-# 央视频源网关容器另见 IPTV-API-CCTV（端口 8768，闭源脚本不在本仓库）
+# 央视频 M3U：http://192.168.2.1:8768/all.m3u（同一容器的第二个端口）
+# 央视频网关脚本为闭源本地文件，不在 GitHub 仓库中分发；构建镜像时需把文件放进 /opt/ysp。
 # 安全提示：不要把面板密码写进仓库；部署时用环境变量 PANEL_PASSWORD 传入，例如：
 #   PANEL_PASSWORD='改成你的密码' docker compose -f docker-compose.h68k.yml up -d --build
 name: IPTV-API
@@ -14,11 +15,16 @@ services:
     container_name: IPTV-API
     restart: unless-stopped
     labels:
-      cn.note: "IPTV-API 主服务：管理面板 + M3U 播放接口（统一端口 21029）"
+      cn.note: "IPTV-API 主服务：管理面板 + M3U 播放接口 + 央视频网关（同容器）"
+      cn.panel: "面板 http://192.168.2.1:21029/ ，密码由 PANEL_PASSWORD 环境变量设置"
+      cn.m3u: "M3U http://192.168.2.1:21029/m3u"
+      cn.ysp: "央视频网关 http://192.168.2.1:8768/all.m3u"
     ports:
-      - "21029:8080"   # 面板和电视播放接口共用同一个端口
+      - "21029:8080"                    # 管理面板 + 电视播放接口
+      - "192.168.2.1:8768:8768"         # 央视频网关（给 IPTV-API 白名单和局域网设备用）
     volumes:
       - /mnt/mmcblk1p4/Configs/IPTV-API/config:/iptv-api/config
+      - /mnt/mmcblk1p4/Configs/IPTV-API/ysp-live/data:/ysp-data
     tmpfs:
       - /iptv-api/output:size=128m,mode=1777
       - /tmp:size=64m,mode=1777
@@ -29,10 +35,18 @@ services:
       NGINX_RTMP_PORT: "1935"
       PANEL_PORT: "8081"
       HOST_HTTP_PORT: "21029"
-      PANEL_PASSWORD: "${PANEL_PASSWORD}"
-    cpus: 1.0
-    mem_limit: 768m
-    memswap_limit: 768m
+      PANEL_PASSWORD: "${PANEL_PASSWORD:?请先在环境变量中设置面板密码}"
+      YSP_ENABLED: "${YSP_ENABLED:-1}"
+      YSP_SCRIPT: "/opt/ysp/ysp-live.py"
+      YSP_PORT: "8768"
+      YSP_BIND: "0.0.0.0"
+      YSP_DATA_DIR: "/ysp-data"
+      YSP_CACHE_MB: "64"
+      YSP_BASE_URL: "http://127.0.0.1:8768"
+      YSP_PUBLIC_URL: "http://192.168.2.1:8768"
+    cpus: 1.5
+    mem_limit: 1g
+    memswap_limit: 1g
     pids_limit: 256
     logging:
       driver: "none"
