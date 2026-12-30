@@ -11,7 +11,7 @@
 - `panel/static/app.js`：选择 `cron` 模式时只显示 Cron 输入框；新增「央视频」进程名与标签页切换；概览进程列表只渲染当前存在的进程。
 - `panel/static/index.html`：面板与 M3U 共用 21029 端口说明；新增「央视频」标签页、`ysp.css` 与 `ysp.js`。
 - `panel/ysp.py`：新增央视频网关只读状态接口（`/api/ysp/overview`、`/api/ysp/diag`、`/api/ysp/check`），由 `panel/web.py` 在登录鉴权后注册。
-- `panel/procs.py`：`YSP_ENABLED=1` 且脚本存在时，以 `nobody`（65534）启动并守护央视频网关子进程，与主服务、nginx、面板同容器运行。
+- `panel/procs.py`：`YSP_ENABLED=1` 且脚本存在时，以 `nobody`（65534）启动并守护央视频网关子进程，与主服务、nginx、面板同容器运行；支持通过 `YSP_ZAP_DEBOUNCE` 传入 `--zap-debounce`（默认 0，首播直接走高码率协议引擎，避免空闲后首次起播的 10 秒换台防抖导致电视超时）。
 - `panel/static/ysp.js`、`panel/static/ysp.css`：「央视频」标签页前端，支持状态总览、频道搜索与筛选、单频道实测、复制地址、最近事件与原始诊断。
 
 > 央视频网关的闭源运行时脚本（`ysp-live.py`、`ysp-engine.js`）不提交到本仓库；`Dockerfile.panel` 不会打包它们，部署单容器时需按 `docker-compose.h68k.yml` 顶部说明把文件注入 `/opt/ysp/`。
