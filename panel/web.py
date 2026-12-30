@@ -6,7 +6,7 @@ from functools import wraps
 
 from flask import Flask, jsonify, request, send_from_directory, session
 
-from panel import auth, config_meta, files_store, runtime
+from panel import auth, config_meta, files_store, runtime, ysp
 
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 HOST_HTTP_PORT = os.environ.get("HOST_HTTP_PORT", "18080")
@@ -188,4 +188,5 @@ def create_app(manager, sampler):
             return jsonify({"ok": False, "error": message}), 400
         return jsonify({"ok": True, "message": "密码已修改"})
 
+    ysp.register(app, require_auth)
     return app
